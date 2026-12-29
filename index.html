@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geyser Bobbin (G1543)</title>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/reset.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/hud.css">
+  <link rel="stylesheet" href="./css/controls.css">
+  <link rel="stylesheet" href="./css/overlays.css">
+  <link rel="stylesheet" href="./css/toasts.css">
+  <link rel="stylesheet" href="./css/debug.css">
+  <link rel="stylesheet" href="./css/animations.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div id="stage-frame" class="stage-frame">
+      <!-- Top HUD Strip -->
+      <header id="hud-bar" class="hud-bar" aria-label="Game status">
+        <div class="hud-group hud-group--left">
+          <div class="hud-level" aria-label="Current level">
+            <span id="hud-level-name" class="hud-level__name">Level 1: Calm Basin</span>
+            <span id="hud-level-stage" class="hud-level__stage">Stage A</span>
+          </div>
+
+          <div class="hud-pill" aria-label="Seam progress">
+            <span class="hud-label">Seams</span>
+            <span id="hud-progress" class="hud-value">0/0</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-group--center">
+          <div id="hud-pressure" class="pressure-meter" data-zone="NOMINAL" aria-label="Boiler pressure">
+            <div class="pressure-meter__header">
+              <span class="hud-label">Pressure</span>
+              <span id="hud-pressure-value" class="pressure-meter__value">0%</span>
+            </div>
+            <div class="pressure-meter__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="hud-pressure-fill" class="pressure-meter__fill"></div>
+            </div>
+          </div>
+
+          <span id="hud-pressure-grace" class="pressure-grace" hidden aria-live="assertive">2.0s</span>
+
+          <div id="hud-spools" class="hud-spools" aria-label="Spool thread meters"></div>
+
+          <div id="hud-wind" class="wind-chip" data-state="CALM" hidden aria-label="Steam wind">
+            <span id="hud-wind-arrow" class="wind-chip__arrow" aria-hidden="true">&#8594;</span>
+            <span id="hud-wind-label">Calm</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-group--right">
+          <div class="hud-pill" aria-label="Elapsed time">
+            <span class="hud-label">Time</span>
+            <span id="hud-timer" class="hud-value">00:00</span>
+          </div>
+
+          <div class="hud-pill" aria-label="Score">
+            <span class="hud-label">Score</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+
+          <span id="hud-combo" class="combo-pill" data-combo="1" aria-label="Combo multiplier">x1</span>
+        </div>
+      </header>
+
+      <!-- Centered Game Canvas Stage -->
+      <main id="canvas-stage" class="canvas-stage" aria-label="Geyser Bobbin playfield">
+        <canvas id="game-canvas" width="1280" height="720" aria-label="Geyser Bobbin game board">
+          Your browser does not support HTML5 Canvas.
+        </canvas>
+      </main>
+
+      <!-- Bottom Control Bar -->
+      <footer id="controls-bar" class="controls-bar" aria-label="Game controls">
+        <div class="controls-group">
+          <button id="btn-switch-spool" class="btn btn--secondary" type="button" data-action="switch-spool">
+            <span>Spool</span>
+            <kbd>Tab</kbd>
+          </button>
+          <button id="btn-undo" class="btn btn--secondary" type="button" data-action="undo">
+            <span>Undo</span>
+            <kbd>Z</kbd>
+          </button>
+          <button id="btn-purge" class="btn btn--purge" type="button" data-action="purge" data-ready="true">
+            <span id="purge-cooldown-fill" class="btn__cooldown" aria-hidden="true"></span>
+            <span class="btn__text">
+              <span id="purge-label">Purge</span>
+              <kbd>V</kbd>
+            </span>
+          </button>
+          <button id="btn-restart" class="btn btn--secondary" type="button" data-action="restart">
+            <span>Restart</span>
+            <kbd>R</kbd>
+          </button>
+        </div>
+
+        <p id="controls-status" class="controls-status" aria-live="polite">
+          Drag or use WASD/Arrows + Space to wind seams.
+        </p>
+
+        <div class="controls-group">
+          <button id="btn-mute" class="btn btn--ghost btn--icon" type="button" data-action="mute" aria-pressed="false" aria-label="Toggle mute">
+            <span id="mute-label">SFX</span>
+            <kbd>M</kbd>
+          </button>
+          <button id="btn-settings" class="btn btn--ghost" type="button" data-action="open-settings">
+            <span>Settings</span>
+          </button>
+          <button id="btn-pause" class="btn btn--secondary" type="button" data-action="pause">
+            <span>Pause</span>
+            <kbd>P</kbd>
+          </button>
+          <button id="btn-debug" class="btn btn--ghost btn--icon" type="button" data-action="toggle-debug" aria-pressed="false" aria-label="Toggle debug panel">
+            <kbd>F2</kbd>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Non-Blocking Hint Banner -->
+      <aside id="hint-banner" class="hint-banner" hidden aria-live="polite" aria-label="Level hint">
+        <span id="hint-step" class="hint-banner__step">Hint 1/1</span>
+        <span id="hint-text" class="hint-banner__text"></span>
+        <button id="btn-hint-dismiss" class="hint-banner__dismiss" type="button" data-action="dismiss-hint" aria-label="Dismiss hint">&times;</button>
+      </aside>
+
+      <!-- Toast Notification Queue (max 3) -->
+      <div id="toast-stack" class="toast-stack" role="status" aria-live="polite" aria-atomic="false"></div>
+
+      <!-- Screen: Title -->
+      <section id="screen-title" class="screen-layer" hidden aria-label="Title screen">
+        <div class="screen-card">
+          <h1 class="screen-title">Geyser Bobbin</h1>
+          <p class="screen-subtitle">
+            Route pressurized steam seams across five thermal basins before boiler pressure hits limit. Time the vents, ride the gusts, and keep your spools from running dry.
+          </p>
+          <div class="screen-actions">
+            <button id="btn-title-play" class="btn btn--primary btn--lg" type="button" data-action="start-play">Play</button>
+            <button id="btn-title-levels" class="btn btn--secondary btn--lg" type="button" data-action="open-level-select">Level Select</button>
+            <button id="btn-title-settings" class="btn btn--ghost btn--lg" type="button" data-action="open-settings">Settings</button>
+          </div>
+          <div class="key-legend">
+            <span><kbd>Drag</kbd> / <kbd>WASD</kbd> Move</span>
+            <span><kbd>Space</kbd> Wind</span>
+            <span><kbd>Tab</kbd> Spool</span>
+            <span><kbd>Z</kbd> Undo</span>
+            <span><kbd>V</kbd> Purge</span>
+            <span><kbd>R</kbd> Restart</span>
+            <span><kbd>P</kbd> Pause</span>
+            <span><kbd>M</kbd> Mute</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen: Level Select -->
+      <section id="screen-level-select" class="screen-layer" hidden aria-label="Level select">
+        <div class="screen-card screen-card--wide">
+          <h2 class="screen-title">Select Basin</h2>
+          <p class="screen-subtitle">Choose an unlocked level. Complete levels to unlock the Sovereign Basin.</p>
+          <div id="level-select-grid" class="level-grid" role="list"></div>
+          <div class="screen-actions">
+            <button id="btn-levels-back" class="btn btn--secondary" type="button" data-action="back-title">Back to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen: Level Intro -->
+      <section id="screen-level-intro" class="screen-layer" hidden aria-label="Level briefing">
+        <div class="screen-card">
+          <span id="intro-level-num" class="hud-label">Level 1</span>
+          <h2 id="intro-level-title" class="screen-title">Calm Basin</h2>
+          <p id="intro-level-desc" class="screen-subtitle"></p>
+          <div id="intro-level-stats" class="stat-list"></div>
+          <div class="screen-actions">
+            <button id="btn-intro-start" class="btn btn--primary btn--lg" type="button" data-action="begin-level">Begin</button>
+            <button id="btn-intro-levels" class="btn btn--secondary btn--lg" type="button" data-action="open-level-select">Levels</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen: Error Fallback -->
+      <section id="screen-error" class="screen-layer error-layer" hidden role="alertdialog" aria-modal="true" aria-labelledby="error-title">
+        <div class="screen-card">
+          <h2 id="error-title" class="modal-title">Something went wrong</h2>
+          <p class="screen-subtitle">
+            Geyser Bobbin encountered an unexpected error and could not continue safely.
+          </p>
+          <pre id="error-details" class="error-details"></pre>
+          <div class="screen-actions">
+            <button id="btn-error-reload" class="btn btn--primary" type="button" data-action="reload-page">Reload</button>
+            <button id="btn-error-export" class="btn btn--secondary" type="button" data-action="export-logs">Export Logs</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Modal: Pause -->
+      <div id="modal-pause" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="pause-title" class="modal-title">Paused</h2>
+          </div>
+          <div class="modal-body">
+            <p>Simulation time, geyser cycles, and pressure rise are frozen.</p>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-pause-resume" class="btn btn--primary" type="button" data-action="resume">Resume</button>
+            <button id="btn-pause-restart" class="btn btn--secondary" type="button" data-action="restart">Restart</button>
+            <button id="btn-pause-settings" class="btn btn--secondary" type="button" data-action="open-settings">Settings</button>
+            <button id="btn-pause-levels" class="btn btn--ghost" type="button" data-action="open-level-select">Levels</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Level Complete -->
+      <div id="modal-level-complete" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="complete-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="complete-title" class="modal-title">Basin Sealed</h2>
+          </div>
+          <div id="complete-stars" class="modal-stars" aria-label="Stars earned"></div>
+          <div id="complete-breakdown" class="stat-list"></div>
+          <div class="modal-actions">
+            <button id="btn-complete-levels" class="btn btn--ghost" type="button" data-action="open-level-select">Levels</button>
+            <button id="btn-complete-replay" class="btn btn--secondary" type="button" data-action="restart">Replay</button>
+            <button id="btn-complete-next" class="btn btn--primary" type="button" data-action="next-level">Next Level</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Game Over -->
+      <div id="modal-game-over" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="gameover-title" class="modal-title">Shutdown</h2>
+          </div>
+          <div class="modal-body">
+            <p id="gameover-reason"></p>
+            <div id="gameover-stats" class="stat-list"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-gameover-levels" class="btn btn--ghost" type="button" data-action="open-level-select">Levels</button>
+            <button id="btn-gameover-retry" class="btn btn--primary" type="button" data-action="restart">Retry</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Campaign Complete -->
+      <div id="modal-campaign-complete" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="campaign-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="campaign-title" class="modal-title">Campaign Complete</h2>
+          </div>
+          <div id="campaign-stars" class="modal-stars" aria-label="Total stars earned"></div>
+          <div class="modal-body">
+            <p>All five thermal basins are stabilized and sealed.</p>
+            <div id="campaign-summary" class="stat-list"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-campaign-levels" class="btn btn--secondary" type="button" data-action="open-level-select">Level Select</button>
+            <button id="btn-campaign-title" class="btn btn--primary" type="button" data-action="back-title">Title</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Settings -->
+      <div id="modal-settings" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="settings-title" class="modal-title">Settings</h2>
+            <button id="btn-settings-close" class="btn btn--ghost btn--icon" type="button" data-action="close-settings" aria-label="Close settings">&times;</button>
+          </div>
+          <div class="settings-list">
+            <div class="setting-row">
+              <label for="setting-volume">Master Volume</label>
+              <input id="setting-volume" type="range" min="0" max="1" step="0.05" value="0.7">
+            </div>
+            <div class="setting-row">
+              <label for="setting-mute">Mute Audio</label>
+              <input id="setting-mute" type="checkbox">
+            </div>
+            <div class="setting-row">
+              <label for="setting-reduced-motion">Reduced Motion</label>
+              <input id="setting-reduced-motion" type="checkbox">
+            </div>
+            <div class="setting-row">
+              <label for="setting-glyphs">Spool Symbol Glyphs</label>
+              <input id="setting-glyphs" type="checkbox" checked>
+            </div>
+            <div class="setting-row">
+              <label for="setting-log-level">Log Level</label>
+              <select id="setting-log-level">
+                <option value="0">DEBUG</option>
+                <option value="1" selected>INFO</option>
+                <option value="2">WARN</option>
+                <option value="3">ERROR</option>
+                <option value="4">OFF</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-settings-reset" class="btn btn--danger" type="button" data-action="reset-progress">Reset Progress</button>
+            <button id="btn-settings-done" class="btn btn--primary" type="button" data-action="close-settings">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Debug Drawer -->
+      <aside id="debug-panel" class="debug-panel" hidden aria-label="Debug panel">
+        <div class="debug-panel__header">
+          <span class="debug-panel__title">Debug Drawer</span>
+          <button id="btn-debug-close" class="debug-btn" type="button" data-action="toggle-debug" aria-label="Close debug drawer">Close</button>
+        </div>
+        <div id="debug-stats" class="debug-stats"></div>
+        <div class="debug-actions" aria-label="Debug level shortcuts">
+          <button class="debug-btn" type="button" data-debug-action="jump-level" data-level="1">L1</button>
+          <button class="debug-btn" type="button" data-debug-action="jump-level" data-level="2">L2</button>
+          <button class="debug-btn" type="button" data-debug-action="jump-level" data-level="3">L3</button>
+          <button class="debug-btn" type="button" data-debug-action="jump-level" data-level="4">L4</button>
+          <button class="debug-btn" type="button" data-debug-action="jump-level" data-level="5">L5</button>
+          <button class="debug-btn" type="button" data-debug-action="unlock-all">Unlock All</button>
+          <button class="debug-btn" type="button" data-debug-action="force-erupt">Force Erupt</button>
+          <button class="debug-btn" type="button" data-debug-action="add-pressure">+20 Press</button>
+        </div>
+        <div class="debug-actions" aria-label="Log filters and actions">
+          <button class="debug-btn" type="button" data-debug-filter="ALL" data-active="true">ALL</button>
+          <button class="debug-btn" type="button" data-debug-filter="DEBUG">DEBUG</button>
+          <button class="debug-btn" type="button" data-debug-filter="INFO">INFO</button>
+          <button class="debug-btn" type="button" data-debug-filter="WARN">WARN</button>
+          <button class="debug-btn" type="button" data-debug-filter="ERROR">ERROR</button>
+          <button class="debug-btn" type="button" data-debug-action="clear-logs">Clear</button>
+          <button class="debug-btn" type="button" data-debug-action="export-logs">Export JSON</button>
+        </div>
+        <div id="debug-logs" class="debug-logs" role="log" aria-live="off"></div>
+      </aside>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript-banner">
+      <div class="noscript-card">
+        <h1>JavaScript Required</h1>
+        <p>Geyser Bobbin runs as pure ES modules and requires JavaScript enabled over a local HTTP server (not <code>file://</code>).</p>
+        <code>python -m http.server 8000</code>
+      </div>
+    </div>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
