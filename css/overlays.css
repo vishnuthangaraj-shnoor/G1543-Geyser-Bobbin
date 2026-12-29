@@ -129,7 +129,8 @@
   font-family: var(--font-mono);
   font-size: 0.74rem;
   color: var(--color-text-secondary);
-  line-height: 1.45;
+  line-height: 1.5;
+  white-space: pre-line;
 }
 
 /* Modal Backdrop & Dialog */
