@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geyser Bobbin (G1543) — Test Suite</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #0c1218;
+      color: #eef4f8;
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    h1 { color: #e2b25c; margin-bottom: 8px; }
+    #test-summary { margin-bottom: 16px; color: #6fd3e8; font-weight: 700; }
+    ul { list-style: none; padding: 0; display: grid; gap: 6px; }
+    li { padding: 8px 12px; border-radius: 6px; background: #182532; border-left: 4px solid #4cd495; }
+    li.fail { border-left-color: #ff3b4f; color: #ffb4bc; }
+  </style>
+</head>
+<body>
+  <h1>Geyser Bobbin (G1543) — Automated Tests</h1>
+  <p id="test-summary">Running...</p>
+  <ul id="test-results"></ul>
+  <script type="module" src="./runTests.js"></script>
+</body>
+</html>
