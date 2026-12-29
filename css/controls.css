@@ -1,0 +1,160 @@
+/* Geyser Bobbin (G1543) — Bottom Action Bar & Controls */
+
+.controls-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.controls-status {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Base Button */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg-surface-alt);
+  color: var(--color-text-primary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) {
+  background-color: var(--color-bg-elevated);
+  border-color: var(--color-steam);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+}
+
+.btn kbd {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background-color: rgba(12, 18, 24, 0.55);
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+}
+
+/* Variants */
+.btn--primary {
+  background-color: var(--color-brass);
+  border-color: var(--color-brass);
+  color: var(--color-text-inverse);
+  font-weight: 700;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background-color: var(--color-brass-hover);
+  border-color: var(--color-brass-hover);
+}
+
+.btn--primary kbd {
+  background-color: rgba(12, 18, 24, 0.16);
+  border-color: rgba(12, 18, 24, 0.25);
+  color: var(--color-text-inverse);
+}
+
+.btn--secondary {
+  background-color: rgba(24, 37, 50, 0.9);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.btn--danger {
+  background-color: rgba(240, 109, 79, 0.16);
+  border-color: rgba(240, 109, 79, 0.55);
+  color: #ffb8a8;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background-color: rgba(240, 109, 79, 0.3);
+  border-color: var(--color-limit);
+  color: #fff;
+}
+
+.btn--ghost {
+  background-color: transparent;
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-secondary);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-primary);
+}
+
+.btn--icon {
+  min-width: 36px;
+  padding: 0 9px;
+}
+
+.btn--lg {
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 0.96rem;
+}
+
+/* Purge Valve Button with Cooldown Overlay */
+.btn--purge {
+  border-color: rgba(111, 211, 232, 0.55);
+  background-color: rgba(111, 211, 232, 0.12);
+  color: var(--color-steam);
+}
+
+.btn--purge:hover:not(:disabled) {
+  background-color: rgba(111, 211, 232, 0.22);
+  border-color: var(--color-steam);
+}
+
+.btn--purge[data-ready='true'] {
+  box-shadow: var(--shadow-glow-steam);
+}
+
+.btn__cooldown {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background-color: rgba(12, 18, 24, 0.58);
+  pointer-events: none;
+  transition: width 80ms linear;
+}
+
+.btn__text {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Toggle Switch State */
+.btn[aria-pressed='true'] {
+  border-color: var(--color-steam);
+  background-color: rgba(111, 211, 232, 0.18);
+  color: var(--color-steam);
+}

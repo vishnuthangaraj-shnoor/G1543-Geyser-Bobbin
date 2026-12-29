@@ -1,0 +1,93 @@
+/* Geyser Bobbin (G1543) — Design Tokens */
+
+:root {
+  /* Palette — Basalt Slate, Brass & Steam */
+  --color-bg-viewport: #0c1218;
+  --color-bg-stage: #121b24;
+  --color-bg-surface: #182532;
+  --color-bg-surface-alt: #1f3040;
+  --color-bg-elevated: #24384a;
+  --color-bg-backdrop: rgba(8, 13, 19, 0.78);
+
+  --color-border-subtle: rgba(168, 196, 218, 0.16);
+  --color-border-strong: rgba(196, 218, 235, 0.34);
+  --color-border-brass: rgba(226, 178, 92, 0.55);
+
+  --color-text-primary: #eef4f8;
+  --color-text-secondary: #b2c5d4;
+  --color-text-muted: #7f97aa;
+  --color-text-inverse: #0e151c;
+
+  /* Accents */
+  --color-brass: #e2b25c;
+  --color-brass-hover: #efc576;
+  --color-copper: #d47a4c;
+  --color-steam: #6fd3e8;
+  --color-steam-soft: rgba(111, 211, 232, 0.18);
+  --color-focus: #7be0f5;
+
+  /* Status & Pressure Zones */
+  --color-nominal: #4cd495;
+  --color-elevated: #f0b94a;
+  --color-critical: #f06d4f;
+  --color-limit: #ff3b4f;
+  --color-info: #5cb8ff;
+
+  /* Spool Distinct Colors (match renderer palette) */
+  --color-spool-a: #68d2e8;
+  --color-spool-b: #f0b354;
+  --color-spool-c: #d982f0;
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Sizing */
+  --hud-height: 58px;
+  --controls-height: 54px;
+  --stage-max-width: 1280px;
+  --stage-max-height: 720px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  /* Shadows */
+  --shadow-stage: 0 24px 64px rgba(0, 0, 0, 0.58), 0 0 0 1px var(--color-border-subtle);
+  --shadow-modal: 0 20px 56px rgba(0, 0, 0, 0.65);
+  --shadow-toast: 0 8px 24px rgba(0, 0, 0, 0.42);
+  --shadow-glow-steam: 0 0 18px rgba(111, 211, 232, 0.25);
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-med: 220ms;
+  --duration-slow: 360ms;
+
+  /* Z-index Layers */
+  --z-canvas: 1;
+  --z-hud: 10;
+  --z-hints: 20;
+  --z-screen: 30;
+  --z-modal: 40;
+  --z-debug: 50;
+  --z-toast: 60;
+  --z-error: 70;
+}
+
+[data-reduced-motion='true'] {
+  --duration-fast: 1ms;
+  --duration-med: 1ms;
+  --duration-slow: 1ms;
+}

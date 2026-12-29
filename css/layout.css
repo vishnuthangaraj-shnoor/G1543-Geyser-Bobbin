@@ -1,0 +1,117 @@
+/* Geyser Bobbin (G1543) — Full-Viewport 16:9 Stage Layout */
+
+.app-shell {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-2);
+  background:
+    radial-gradient(circle at 50% 15%, rgba(44, 72, 92, 0.28), transparent 55%),
+    var(--color-bg-viewport);
+  overflow: hidden;
+}
+
+.stage-frame {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--hud-height) minmax(0, 1fr) var(--controls-height);
+  width: min(100%, calc((100dvh - var(--space-4)) * (16 / 9)), 1440px);
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - var(--space-4));
+  background-color: var(--color-bg-stage);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-stage);
+  overflow: hidden;
+}
+
+/* Top HUD strip */
+.hud-bar {
+  position: relative;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  background: linear-gradient(180deg, rgba(28, 43, 56, 0.96), rgba(20, 31, 42, 0.94));
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* Centered Game Canvas Container */
+.canvas-stage {
+  position: relative;
+  z-index: var(--z-canvas);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  background-color: #0e171f;
+  overflow: hidden;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+/* Bottom Control Bar */
+.controls-bar {
+  position: relative;
+  z-index: var(--z-hud);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  background: linear-gradient(0deg, rgba(24, 37, 50, 0.98), rgba(18, 28, 38, 0.95));
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* Accessibility & Fallback Helpers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.noscript-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background-color: var(--color-bg-viewport);
+  color: var(--color-text-primary);
+  text-align: center;
+}
+
+.noscript-card {
+  max-width: 520px;
+  padding: var(--space-5);
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border-brass);
+  border-radius: var(--radius-md);
+}
+
+.noscript-card code {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-bg-viewport);
+  font-family: var(--font-mono);
+  color: var(--color-steam);
+}

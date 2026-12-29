@@ -1,0 +1,99 @@
+/* Geyser Bobbin (G1543) — Animations & Reduced-Motion Support */
+
+@keyframes gb-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes gb-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gb-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes gb-pulse-danger {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(255, 59, 79, 0.5);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: 0 0 0 6px rgba(255, 59, 79, 0);
+  }
+}
+
+@keyframes gb-pulse-ready {
+  0%,
+  100% {
+    border-color: rgba(111, 211, 232, 0.55);
+  }
+  50% {
+    border-color: rgba(111, 211, 232, 0.95);
+  }
+}
+
+.screen-layer:not([hidden]),
+.modal-layer:not([hidden]) {
+  animation: gb-fade-in var(--duration-med) var(--ease-out);
+}
+
+.screen-card,
+.modal-card {
+  animation: gb-pop-in var(--duration-med) var(--ease-out);
+}
+
+.toast {
+  animation: gb-toast-in var(--duration-med) var(--ease-out);
+}
+
+.pressure-meter[data-zone='CRITICAL'],
+.pressure-meter[data-zone='LIMIT'],
+.pressure-grace:not([hidden]) {
+  animation: gb-pulse-danger 0.85s ease-in-out infinite;
+}
+
+.btn--purge[data-ready='true'] {
+  animation: gb-pulse-ready 1.8s ease-in-out infinite;
+}
+
+/* Full Reduced-Motion Support (OS preference and in-game setting) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-reduced-motion='true'] *,
+[data-reduced-motion='true'] *::before,
+[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
