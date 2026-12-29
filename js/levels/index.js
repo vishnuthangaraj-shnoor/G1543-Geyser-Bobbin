@@ -1,12 +1,15 @@
 /**
- * Geyser Bobbin (G1543) — Level Registry (auto-validates on load)
+ * Geyser Bobbin (G1543) — Level Registry (auto-validates all 5 levels on load)
  */
 
 import { assertValidLevel, validateAllLevels } from '../engine/validators.js';
 import { level1 } from './level1.js';
 import { level2 } from './level2.js';
+import { level3 } from './level3.js';
+import { level4 } from './level4.js';
+import { level5 } from './level5.js';
 
-export const LEVELS = Object.freeze([level1, level2]);
+export const LEVELS = Object.freeze([level1, level2, level3, level4, level5]);
 
 // Auto-validate every registered level on module load.
 for (const level of LEVELS) {
